@@ -6,7 +6,7 @@ model scripts and morph meshes like faces. This page sets it up and takes one fi
 
 ## What you need
 
-- **Blender 4.2 to 5.2.**
+- **Blender 4.2 or newer.**
 - **Windows or Linux** for the ready-made builds. On other systems the extension builds from
   source; see [its README](../../blender/README.md#building).
 - **The game**, Gothic or Gothic II, installed. The extension reads its archives directly; nothing

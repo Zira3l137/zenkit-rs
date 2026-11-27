@@ -141,7 +141,7 @@ cargo run --release --example world -- "C:\Games\Gothic II" NEWWORLD.ZEN
 
 ## Blender
 
-`blender/` holds an extension for Blender 4.2 to 5.2 that imports and exports textures, meshes,
+`blender/` holds an extension for Blender 4.2 and newer that imports and exports textures, meshes,
 models, morph meshes, animations and model scripts through these crates. Download it from the
 [releases](https://github.com/Zira3l137/zenkit-rs/releases): each version has a zip for Windows and one for Linux, and the
 [nightly](https://github.com/Zira3l137/zenkit-rs/releases/tag/nightly) pre-release follows `main`. Install the zip in Blender with

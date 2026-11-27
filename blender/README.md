@@ -1,6 +1,6 @@
 # ZenKit Import/Export for Blender
 
-A bare-bones Blender extension (Blender 4.2 to 5.2) that imports and exports Gothic files
+A bare-bones Blender extension (Blender 4.2 and newer) that imports and exports Gothic files
 through zenkit-rs, mostly to try the library's readers and writers on real work:
 
 | File                             | Import                                | Export                                   |
