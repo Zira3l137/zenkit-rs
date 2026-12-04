@@ -444,6 +444,7 @@ name = "zenkit-rs-daedalus"
 version = "0.1.3"
 dependencies = [
  "bitflags",
+ "thiserror",
  "tracing",
  "zenkit-rs-core",
 ]

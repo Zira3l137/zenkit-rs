@@ -324,6 +324,14 @@ pub fn sample() -> Script {
         a.push_var("FACT.N");
         a.emit(Instruction::Multiply);
     });
+    // func int twice(var int x) { return add(x, x); };
+    a.function("TWICE", Int, &[("X", Int)], |a| {
+        a.push_var("TWICE.X");
+        a.emit(Instruction::AssignInt);
+        a.push_var("TWICE.X");
+        a.push_var("TWICE.X");
+        a.call("ADD");
+    });
     // func string name_of(var C_NPC who) { return who.name; };
     a.function("NAME_OF", String, &[("WHO", Instance)], |a| {
         a.push_instance("NAME_OF.WHO");

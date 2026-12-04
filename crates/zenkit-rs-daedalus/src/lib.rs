@@ -38,6 +38,7 @@
 mod instruction;
 mod script;
 mod symbol;
+pub mod vm;
 
 pub use instruction::Instruction;
 pub use script::Script;
