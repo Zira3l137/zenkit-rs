@@ -40,6 +40,7 @@ re-exported as a module of `zenkit`, so `zenkit::mrm` is the `zenkit-rs-mrm` cra
 | `cutscene`     |   yes   | Cutscene libraries (`OU.BIN`, `OU.CSL`): every line of dialogue          |
 | `save`         |   yes   | Save games: metadata, script state, quest log, thumbnail and worlds      |
 | `font`         |   yes   | Fonts (`.FNT`): where each character is in the font's texture            |
+| `daedalus`     |   yes   | Compiled scripts (`.DAT`), and a virtual machine that runs them          |
 | `parallel`     |   yes   | Spreads independent work, like reading many files, across all CPU cores  |
 | `mmap`         |         | Memory-maps archives and host files instead of reading them into memory  |
 | `log`          |         | Emits every message as a `log` record too, for applications using `log`  |
@@ -73,6 +74,7 @@ Every format can be written too:
 | `.ZEN` worlds          | `World::to_bytes`, or `Vobs::write` for a single VOB                   |
 | Save games             | `SaveGame::write` for the folder, or each file's own `to_bytes`        |
 | `.FNT`                 | `Font::to_bytes`                                                       |
+| `.DAT`                 | `Script::to_bytes`                                                     |
 
 Writers follow the engine where it and ZenKit differ, so that the game reads what they write, and
 where a sample of the game's own files exists, the tests check that rewriting it gives the same
@@ -126,6 +128,7 @@ new ones. Each prints how to call it when run without arguments:
 | `pack`         | Packing a folder into a `.VDF` archive, the way mods are shipped |
 | `make_texture` | Turning a PNG into a game texture with mipmaps                   |
 | `font`         | Writing a line of text with one of the game's fonts, as a PNG    |
+| `script`       | Reading a compiled script and running its items' code            |
 
 ```sh
 cargo run --release --example world -- "C:\Games\Gothic II" NEWWORLD.ZEN
@@ -133,7 +136,8 @@ cargo run --release --example world -- "C:\Games\Gothic II" NEWWORLD.ZEN
 
 ## Not supported
 
-- Daedalus, the games' script language: neither compiled scripts (`.DAT`) nor running them.
+- Daedalus source (`.D`): scripts are read and run as the games ship them, compiled; there is no
+  compiler.
 - The source formats the games compile their assets from: `.ASC`, `.3DS`, `.MMS` and the like.
   ZenKit does not read them either; the compiled formats above are what the games load.
 - Values the engine stores without ever setting them, like padding and stray flag bits. Files

@@ -40,6 +40,7 @@ write it. Writing takes the game the file is for where the two games' formats di
 | Cutscene libraries `OU.BIN`    | `cutscene::CutsceneLibrary`            | `to_bytes(format)`             |
 | Save games                     | `save::SaveGame`                       | `write(folder, worlds)`        |
 | Fonts `.FNT`                   | `font::Font`                           | `to_bytes()`                   |
+| Scripts `.DAT`                 | `daedalus::Script`                     | `to_bytes()`                   |
 
 Writers follow the engine where it and ZenKit disagree, so that the game takes what they write;
 [engine-quirks.md](engine-quirks.md) collects what that took.
@@ -343,6 +344,54 @@ fn line(vfs: &Vfs) -> zenkit::Result<()> {
 The text is decoded as Latin-1, which keeps every byte; a German or Polish game's text may be in
 another code page, which the bytes can be turned back into. A font (`.FNT`) says where each
 character is in its texture; `Font::glyph('A')` finds a character by its Windows-1252 byte.
+
+## Scripts
+
+Most of what the game knows about its NPCs, items and dialogues is in its Daedalus scripts, as code
+that fills each object in. The games keep them compiled in `_work/Data/Scripts/_compiled`:
+`GOTHIC.DAT` for the game's content, `MENU.DAT` for the menus, and smaller ones for the camera,
+effects, music and sounds. `daedalus::Script` is one of those files: its symbols (classes, their
+members, functions, variables, constants, instances) and its bytecode, which `instructions()`
+disassembles.
+
+To get at the values, the code has to run. `daedalus::vm::Vm` runs it the way the engine does:
+
+```rust,no_run
+use zenkit::daedalus::Script;
+use zenkit::daedalus::vm;
+use zenkit::daedalus::vm::Vm;
+
+fn apple() -> Result<(), Box<dyn std::error::Error>> {
+    let data = std::fs::read("_work/Data/Scripts/_compiled/GOTHIC.DAT")?;
+    let mut vm = Vm::new(Script::from_bytes(&data)?);
+    vm.register_external("HLP_RANDOM", |_: &mut Vm, max: i32| max / 2)?;
+    vm.set_default_external(|_, _| Ok(()));
+    vm.set_error_handler(vm::lenient);
+
+    let apple = vm.init_instance("ITFO_APPLE")?;
+    let name = vm.member("C_ITEM.NAME")?;
+    let value = vm.member("C_ITEM.VALUE")?;
+    let item = vm.instance(apple).expect("just made");
+    println!("{}: {} gold", item.string(name, 0)?, item.int(value, 0)?);
+    Ok(())
+}
+# fn main() {}
+```
+
+`init_instance` makes the instance and runs its code, which runs its prototype first. The machine
+keeps the instance's values itself, and the program reads and changes them through a `Member`,
+looked up once by name. Externals, the functions the engine provides to scripts, are closures
+taking the machine and the function's parameters as Rust types; their signature is checked against
+the script's when they are registered. `call` runs a script function with a tuple of arguments.
+Without a default external a call to one that has no closure fails, and without an error handler
+the first error ends the call, with the call stack in its message; `vm::lenient` goes on like the
+games do. Recursion is opt-in, per function, with `enable_recursion`: like the engine, the machine
+keeps one copy of each function's variables otherwise.
+
+Strings are read as Latin-1, like the cutscenes' text, so each character is one of the file's
+bytes. Names are ASCII, but texts shown in the game are in the code page the game was localised
+with: to read a Russian release's item names, turn the characters back into bytes (`c as u8`)
+and decode those as Windows-1251, with a crate like `encoding_rs`.
 
 ## Lower down
 

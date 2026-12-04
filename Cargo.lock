@@ -389,6 +389,7 @@ dependencies = [
  "zenkit-rs-archive",
  "zenkit-rs-core",
  "zenkit-rs-cutscene",
+ "zenkit-rs-daedalus",
  "zenkit-rs-font",
  "zenkit-rs-material",
  "zenkit-rs-mesh",

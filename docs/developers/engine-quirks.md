@@ -219,3 +219,56 @@ From `zCTex_D3D::XTEX_BuildSurfaces`:
 - Cutscene/message lookups ignore case (ZenKit's is case-sensitive). The format allows several
   sub-blocks per block, but the games never write it.
 - File names everywhere are matched ignoring case, as on Windows.
+
+## Scripts (.DAT)
+
+Checked against all compiled scripts of Gothic 1 and Gothic II (Russian releases) and of The
+Chronicles of Myrtana: Archolos (`KM_Scripts.mod`, and `GOTHIC.DAT` and `MENU.DAT` from
+`KM_ScriptsRU.mod`): each reads back the same after writing, all of the mod's and Gothic II's
+`MUSIC.DAT` byte for byte. The mod's `GOTHIC.DAT` is the largest: 22 MB, 206 709 symbols.
+
+- **Layout:** version byte (50 in all of them), symbol count, the symbol indices sorted by name,
+  the symbols, then the code size and the code. A symbol's count (12 bits), type (4 bits) and
+  flags (6 bits) share one u32; its file index, line and line count keep 19 bits and its char
+  start and count 24.
+- **Bit 22 of that u32 is set on every symbol** of every script. ZenKit ignores it; the writer
+  sets it.
+- Bits 23–31 of it and the bits above each source field hold leftover memory in the games'
+  scripts (28 394 bytes of Gothic 1's `GOTHIC.DAT`); the mod's compiler writes zeros. The writer
+  writes zeros.
+- **The table sorted by name is in `strcmp` order**, bytes compared unsigned, so the names the
+  compiler made up, starting with 0xFF (read as `$`), come last. It matched in every script.
+- **Instance counts:** 0 for instances; 1 for instance variables, but 0 for the parameters of
+  externals and for Gothic II's `SELF`, `OTHER`, `VICTIM`, `ITEM` and `HERO` (1 in Gothic 1). So
+  the count is kept as read. Prototypes have 0, class offsets are 0 but for `C_NPC` (256 in
+  Gothic 1, 288 in Gothic II), and function variables hold 0.
+- **Names and strings end at a line feed.** ZenKit stops at a carriage return as well and then
+  hunts for the parent field; none of these scripts has a carriage return in a string, but
+  zenkit-rs would keep one.
+- ZenKit turns `\n` and `\t` in strings into the characters on loading. Only `\n` occurs (menu
+  texts, and 61 of the mod's strings), while the mod has real tabs in four strings, which writing
+  `\t` back would change; so zenkit-rs turns only `\n` into a line break, and back. Strings are in the code page the game was localised with
+  (Windows-1251 in the Russian releases) and read as Latin-1, which keeps every byte.
+- **Externals' addresses are the engine's** (Gothic 1 `0x67D280`…, Gothic II `0x68D8E0`…), far
+  past the code. ZenKit maps them by address with the functions all the same.
+- **Operands:** binary operators pop the left operand first, so the compiler pushes the right one
+  first. Assignments pop the target reference, then the value. Float constants are pushed with
+  `pushi` as the int with the same bits. `gmovi` sets the current instance before each member
+  access: `hero.exp = hero.exp + x` is `pushv x, gmovi HERO, pushv C_NPC.EXP, add, gmovi HERO,
+  pushv C_NPC.EXP, movi`.
+- An instance's code starts by calling its prototype's, then sets the instance's own values; the
+  engine runs it with the instance current and in `SELF`. Every instance in all these scripts
+  (6118 in Gothic II's `GOTHIC.DAT`) runs without an error with every external doing nothing.
+- Dialogue conditions run with `SELF` the NPC and `OTHER` the hero; ambient dialogues get their
+  NPC only when a script assigns it, so run alone they read members of no instance.
+- **Constants can be assigned.** The engine does not stop a script writing to a constant, and
+  Ikarus, which Archolos and many mods use, keeps state in them (`MEMINT_HANDLEERROR.ONCE`).
+  ZenKit refuses such writes by default; zenkit-rs only with `Options::protect_constants`.
+- Ikarus and LeGo work on the engine's memory, through instances of engine classes like `oCNpc`
+  at raw addresses; no machine without the engine can run that part. Of the mod's 12 614
+  instances, 12 489 run with every external doing nothing; the rest go through Ikarus.
+- Each function's parameters and locals exist once, so a function calling itself overwrites its
+  caller's: `n * fact(n - 1)` reads the inner call's `n`. ZenKit can save the locals across a
+  recursive call, opt-in per function, but not the parameters.
+- `movss` (assign a string by reference) appears in none of these scripts; ZenKit refuses it, and
+  so does zenkit-rs.

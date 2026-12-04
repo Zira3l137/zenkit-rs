@@ -42,6 +42,7 @@ zenkit-rs-animation = { path = "crates/zenkit-rs-animation", version = "0.1.3" }
 zenkit-rs-archive = { path = "crates/zenkit-rs-archive", version = "0.1.3" }
 zenkit-rs-core = { path = "crates/zenkit-rs-core", version = "0.1.3" }
 zenkit-rs-cutscene = { path = "crates/zenkit-rs-cutscene", version = "0.1.3" }
+zenkit-rs-daedalus = { path = "crates/zenkit-rs-daedalus", version = "0.1.3" }
 zenkit-rs-font = { path = "crates/zenkit-rs-font", version = "0.1.3" }
 zenkit-rs-material = { path = "crates/zenkit-rs-material", version = "0.1.3" }
 zenkit-rs-mesh = { path = "crates/zenkit-rs-mesh", version = "0.1.3" }

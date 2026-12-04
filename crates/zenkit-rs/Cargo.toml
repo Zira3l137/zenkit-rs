@@ -31,6 +31,7 @@ default = [
     "cutscene",
     "save",
     "font",
+    "daedalus",
     "parallel",
 ]
 vfs = ["dep:zenkit-rs-vfs"]
@@ -48,6 +49,7 @@ world = ["mesh", "dep:zenkit-rs-world"]
 cutscene = ["archive", "dep:zenkit-rs-cutscene"]
 save = ["world", "texture", "dep:zenkit-rs-save"]
 font = ["dep:zenkit-rs-font"]
+daedalus = ["dep:zenkit-rs-daedalus"]
 parallel = [
     "zenkit-rs-vfs?/parallel",
     "zenkit-rs-texture?/parallel",
@@ -62,6 +64,7 @@ zenkit-rs-animation = { workspace = true, optional = true }
 zenkit-rs-archive = { workspace = true, optional = true }
 zenkit-rs-font = { workspace = true, optional = true }
 zenkit-rs-cutscene = { workspace = true, optional = true }
+zenkit-rs-daedalus = { workspace = true, optional = true }
 zenkit-rs-material = { workspace = true, optional = true }
 zenkit-rs-mesh = { workspace = true, optional = true }
 zenkit-rs-model = { workspace = true, optional = true }
@@ -131,6 +134,10 @@ required-features = ["texture"]
 [[example]]
 name = "font"
 required-features = ["vfs", "font", "texture"]
+
+[[example]]
+name = "script"
+required-features = ["daedalus"]
 
 [lints]
 workspace = true

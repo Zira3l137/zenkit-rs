@@ -98,4 +98,4 @@ per node it moves, 16 floats relative to the parent, like the model's.
 ## Not in it
 
 The module covers what the extension imports and exports. Worlds, save games, cutscene libraries,
-fonts and writing `.VDF` archives are only in the Rust library for now.
+fonts, scripts and writing `.VDF` archives are only in the Rust library for now.

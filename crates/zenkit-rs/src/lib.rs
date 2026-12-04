@@ -35,6 +35,8 @@ pub use zenkit_rs_core::io;
 pub use zenkit_rs_core::math;
 #[cfg(feature = "cutscene")]
 pub use zenkit_rs_cutscene as cutscene;
+#[cfg(feature = "daedalus")]
+pub use zenkit_rs_daedalus as daedalus;
 #[cfg(feature = "font")]
 pub use zenkit_rs_font as font;
 #[cfg(feature = "material")]
@@ -69,7 +71,8 @@ pub use zenkit_rs_world as world;
     feature = "world",
     feature = "save",
     feature = "cutscene",
-    feature = "font"
+    feature = "font",
+    feature = "daedalus"
 ))]
 #[doc = include_str!("../../../docs/developers/library.md")]
 struct DeveloperGuide;
