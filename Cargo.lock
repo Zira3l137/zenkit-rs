@@ -440,6 +440,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "zenkit-rs-daedalus"
+version = "0.1.3"
+dependencies = [
+ "bitflags",
+ "tracing",
+ "zenkit-rs-core",
+]
+
+[[package]]
 name = "zenkit-rs-font"
 version = "0.1.3"
 dependencies = [
