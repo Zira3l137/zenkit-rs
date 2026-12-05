@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="zenkit-rs, ZenKit rewritten in pure Rust" width="100%">
+</p>
+
 # zenkit-rs
 
 [![CI](https://github.com/Zira3l137/zenkit-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Zira3l137/zenkit-rs/actions/workflows/ci.yml)
